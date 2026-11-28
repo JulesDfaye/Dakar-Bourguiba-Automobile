@@ -4,6 +4,13 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+// Coordonnées affichées en bas de toutes les pages publiques
+const FOOTER = {
+  name: "Dakar Bourguiba Automobile",
+  phones: ["77 340 57 57", "77 316 78 78"],
+  email: "Familly79@gmail.com",
+};
+
 const nav = [
   ["/boutique", "Boutique"],
   ["/recherche", "Recherche pièces"],
@@ -45,12 +52,20 @@ export default async function PublicLayout({ children }: { children: React.React
         WhatsApp
       </a>
       <footer className="border-t border-white/10 px-4 py-10 text-sm text-slate-400">
-        <div className="mx-auto max-w-7xl">
-          <p className="font-semibold text-white">{s?.companyName}</p>
-          <p className="mt-2">{s?.address}</p>
-          <p>Tél. : {s?.phone1} • {s?.phone2}</p>
-          <p>{s?.email}</p>
-          {s?.ninea && <p className="mt-2">NINEA : {s.ninea}</p>}
+        <div className="mx-auto max-w-7xl space-y-1">
+          <p className="font-semibold text-white">{FOOTER.name}</p>
+          <p>
+            Téléphone / WhatsApp :{" "}
+            {FOOTER.phones.map((p, i) => (
+              <span key={p}>
+                {i > 0 && " ou "}
+                <a href={`tel:+221${p.replace(/\s/g, "")}`} className="hover:text-orange-400">{p}</a>
+              </span>
+            ))}
+          </p>
+          <p>
+            Email : <a href={`mailto:${FOOTER.email}`} className="hover:text-orange-400">{FOOTER.email}</a>
+          </p>
         </div>
       </footer>
     </div>

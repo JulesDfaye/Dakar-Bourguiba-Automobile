@@ -75,7 +75,8 @@ ANNULEE
 enum BreakdownStatus { 
 APPEL_RECU 
 EN_COURS
-TERMINE ANNULE
+TERMINE 
+ANNULE
 }
 
 enum QuoteType { 
@@ -95,7 +96,8 @@ CONVERTI
 enum InvoiceStatus { 
 IMPAYEE
 PARTIELLEMENT_PAYEE 
-PAYEE ANNULEE
+PAYEE
+ANNULEE
 }
 
 enum PurchaseStatus { 

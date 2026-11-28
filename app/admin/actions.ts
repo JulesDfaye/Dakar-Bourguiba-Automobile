@@ -266,8 +266,6 @@ export async function saveSettings(fd: FormData) {
       companyName: String(fd.get("companyName")), responsibleName: str(fd.get("responsibleName")), address: str(fd.get("address")),
       phone1: str(fd.get("phone1")), phone2: str(fd.get("phone2")), whatsapp: str(fd.get("whatsapp")), email: str(fd.get("email")), ninea: str(fd.get("ninea")),
       taxRate: Math.min(Math.max(num(fd.get("taxRate")), 0), 100), deliveryFee: Math.max(num(fd.get("deliveryFee")), 0), deliveryZones: str(fd.get("deliveryZones")),
-      logoUrl: str(fd.get("logoUrl")), stampUrl: str(fd.get("stampUrl")), signatureUrl: str(fd.get("signatureUrl")),
-      showStamp: fd.get("showStamp") === "on", showSignature: fd.get("showSignature") === "on",
     };
     await prisma.$transaction(async (tx) => {
       await tx.companySetting.upsert({ where: { id: "settings" }, update: data, create: { id: "settings", ...data } });

@@ -14,15 +14,21 @@ const links = [
   ["/admin/depannage", "Dépannage"],
   ["/admin/devis", "Devis et pro-forma"],
   ["/admin/facturation", "Facturation"],
+  ["/admin/documents", "Documents PDF"],
   ["/admin/encaissements", "Encaissements"],
   ["/admin/fournisseurs", "Fournisseurs et achats"],
   ["/admin/statistiques", "Statistiques"],
+];
+const adminLinks = [
+  ["/admin/utilisateurs", "Utilisateurs"],
+  ["/admin/parametres", "Paramètres"],
+  ["/admin/parametres/documents", "Logo, cachet, signature"],
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await requireStaff();
   const isAdmin = session.user.role === "ADMINISTRATEUR";
-  const all = isAdmin ? [...links, ["/admin/utilisateurs", "Utilisateurs"], ["/admin/parametres", "Paramètres"]] : links;
+  const all = isAdmin ? [...links, ...adminLinks] : links;
   return (
     <div className="min-h-screen bg-slate-100 md:flex">
       <aside className="bg-blue-950 p-4 text-white md:min-h-screen md:w-64">

@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { addCompatibility, addProductImage, updateProduct } from "@/app/admin/actions";
-import { Alert, Card, Field, PageTitle, Table, btn, input } from "@/components/ui";
+import { addCompatibility, updateProduct } from "@/app/admin/actions";
+import { Alert, Card, Field, PageTitle, Table, btn, btnGhost, input } from "@/components/ui";
 
 export default async function ProduitDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erreur?: string }> }) {
   const { id } = await params;
@@ -11,7 +12,7 @@ export default async function ProduitDetail({ params, searchParams }: { params: 
   const margin = Number(p.salePrice) - Number(p.purchasePrice);
   return (
     <>
-      <PageTitle title={`${p.reference} — ${p.name}`} />
+      <PageTitle title={`${p.reference} — ${p.name}`}><Link href={`/admin/produits/${p.id}/images`} className={btnGhost}>Gérer les images</Link></PageTitle>
       <Alert message={erreur} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title={`Informations (marge unitaire : ${margin} FCFA)`}>
@@ -34,8 +35,8 @@ export default async function ProduitDetail({ params, searchParams }: { params: 
         </Card>
         <div className="space-y-6">
           <Card title="Images">
-            <div className="mb-3 flex flex-wrap gap-2">{p.images.map((i) => <img key={i.id} src={i.url} alt="" className="h-16 w-16 rounded object-cover" />)}</div>
-            <form action={addProductImage} className="flex gap-2"><input type="hidden" name="id" value={p.id} /><input name="url" type="url" required placeholder="https://..." className={input} /><button className={btn}>Ajouter</button></form>
+            <div className="flex flex-wrap gap-2">{p.images.map((i) => <img key={i.id} src={i.url} alt="" className="h-16 w-16 rounded object-cover" />)}</div>
+            {p.images.length === 0 && <p className="text-sm text-slate-500">Aucune image.</p>}
           </Card>
           <Card title="Compatibilité véhicules">
             <ul className="mb-3 list-disc pl-5 text-sm">{p.compatibilities.map((c) => <li key={c.id}>{c.make} {c.model} {c.yearFrom ?? ""}{c.yearTo ? `-${c.yearTo}` : ""}</li>)}</ul>

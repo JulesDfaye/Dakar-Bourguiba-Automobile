@@ -62,6 +62,8 @@ export async function placeOrder(fd: FormData) {
   if (!parsed.success) back("/commande", "Verifiez vos coordonnees.");
   const d = parsed.data!;
   if (d.deliveryMethod === "LIVRAISON" && !d.address?.trim()) back("/commande", "Adresse de livraison obligatoire.");
+  const compatible = d.deliveryMethod === "LIVRAISON" ? d.paymentMethod !== "ESPECES" : d.paymentMethod !== "PAIEMENT_LIVRAISON";
+  if (!compatible) back("/commande", "Mode de paiement incompatible avec le mode de livraison.");
   const cart = await getCart();
   if (!cart) back("/panier", "Votre panier est vide.");
   const session = await auth();

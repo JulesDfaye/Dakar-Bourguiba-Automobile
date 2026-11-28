@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { convertQuoteAction, invoiceFromQuoteAction, quoteStatusAction } from "@/app/admin/actions";
+import { DocumentActions } from "@/components/document-actions";
 import { Alert, Card, PageTitle, Table, btn, btnGhost } from "@/components/ui";
 import { formatDate, formatXOF, label } from "@/lib/utils";
 
@@ -27,6 +28,7 @@ export default async function DevisDetail({ params, searchParams }: { params: Pr
         )}
       </PageTitle>
       <Alert message={erreur} />
+      <div className="mb-4"><DocumentActions kind="devis" id={q.id} reference={q.reference} phone={q.customer.whatsapp ?? q.customer.phone} email={q.customer.email} /></div>
       <Card>
         {q.type === "PROFORMA" && <p className="mb-3 rounded bg-yellow-50 px-3 py-2 text-sm text-yellow-800">Pro-forma : simple estimation, ni facture définitive ni preuve de paiement.</p>}
         <p>Client : {q.customer.firstName} {q.customer.lastName} • {q.vehicle?.plateNumber ?? "sans véhicule"} • Émis le {formatDate(q.issueDate)} • Valide jusqu’au {formatDate(q.validUntil)}</p>

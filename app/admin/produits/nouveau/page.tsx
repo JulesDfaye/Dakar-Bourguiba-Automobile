@@ -17,7 +17,7 @@ export default async function NouveauProduit({ searchParams }: { searchParams: P
           <Field label="Prix de vente (FCFA)"><input name="salePrice" type="number" min="0" defaultValue={0} className={input} /></Field>
           <Field label="Stock initial"><input name="stock" type="number" min="0" defaultValue={0} className={input} /></Field>
           <Field label="Seuil d’alerte"><input name="minStock" type="number" min="0" defaultValue={0} className={input} /></Field>
-          <Field label="URL de l’image principale"><input name="imageUrl" type="url" className={input} /></Field>
+          <Field label="URL de l’image principale (ou téléversez après création)"><input name="imageUrl" type="url" className={input} /></Field>
           <Field label="Description"><textarea name="description" rows={3} className={input} /></Field>
           <div className="md:col-span-2"><button className={btn}>Créer le produit</button></div>
         </form>

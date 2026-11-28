@@ -29,7 +29,12 @@ export default async function MonCompte() {
       </section>
       <section className={box}><h2 className="mb-3 font-semibold">Mes factures</h2>
         {invoices.length === 0 && <p className="text-sm text-slate-400">Aucune facture.</p>}
-        {invoices.map((i) => <p key={i.id} className="flex justify-between py-1 text-sm"><span>{i.reference} • {formatDate(i.issueDate)}</span><span>{label(i.status)} • reste {formatXOF(Number(i.totalAmount) - Number(i.paidAmount))}</span></p>)}
+        {invoices.map((i) => (
+          <p key={i.id} className="flex flex-wrap justify-between gap-2 py-1 text-sm">
+            <span>{i.reference} • {formatDate(i.issueDate)}</span>
+            <span>{label(i.status)} • reste {formatXOF(Number(i.totalAmount) - Number(i.paidAmount))} • <a className="text-orange-400 underline" href={`/documents/facture/${i.id}?download=1`}>PDF</a></span>
+          </p>
+        ))}
       </section>
       <section className={box}><h2 className="mb-3 font-semibold">Mes dépannages</h2>
         {breakdowns.length === 0 && <p className="text-sm text-slate-400">Aucune demande.</p>}

@@ -3,7 +3,6 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { put, del } from "@vercel/blob";
-import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireStaff } from "@/lib/permissions";
 import { logAudit } from "@/lib/audit";
@@ -55,15 +54,14 @@ const int = (v: FormDataEntryValue | null, min: number, max: number, d: number) 
 
 // ---- logo, cachet, signature (administrateur) ----
 export async function uploadCompanyAsset(fd: FormData) {
-  const path = "/admin/parametres/documents";
-  await run(path, true, async (userId) => {
+  await run("/admin/parametres/documents", true, async (userId) => {
     const kind = String(fd.get("kind"));
     if (!["logo", "stamp", "signature"].includes(kind)) throw new BusinessError("Type inconnu.");
     // pdf-lib ne gere que PNG et JPEG
     const { file, kind: ext } = await checkImage(fd.get("file"), kind === "logo" ? ["png", "jpeg"] : ["png"]);
     const blob = await store(`company/${kind}.${ext === "jpeg" ? "jpg" : ext}`, file);
-    const data: Prisma.CompanySettingUpdateInput = kind === "logo" ? { logoUrl: blob.url } : kind === "stamp" ? { stampUrl: blob.url } : { signatureUrl: blob.url };
-    await prisma.companySetting.upsert({ where: { id: "settings" }, update: data, create: { id: "settings", ...(data as Prisma.CompanySettingCreateInput) } });
+    const data = kind === "logo" ? { logoUrl: blob.url } : kind === "stamp" ? { stampUrl: blob.url } : { signatureUrl: blob.url };
+    await prisma.companySetting.upsert({ where: { id: "settings" }, update: data, create: { id: "settings", ...data } });
     await prisma.companyDocument.create({ data: { name: file.name, type: kind, url: blob.url } });
     await prisma.$transaction((tx) => logAudit(tx, { userId, action: "UPLOAD", entity: "CompanySetting", entityId: "settings", details: kind }));
   });

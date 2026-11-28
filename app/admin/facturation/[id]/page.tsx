@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { invoicePaymentAction } from "@/app/admin/actions";
+import { DocumentActions } from "@/components/document-actions";
 import { Alert, Card, Field, PageTitle, Table, btn, input } from "@/components/ui";
 import { formatDate, formatXOF, label } from "@/lib/utils";
 
@@ -14,6 +15,7 @@ export default async function FactureDetail({ params, searchParams }: { params: 
     <>
       <PageTitle title={`Facture ${inv.reference}`} />
       <Alert message={erreur} />
+      <div className="mb-4"><DocumentActions kind="facture" id={inv.id} reference={inv.reference} phone={inv.customer.whatsapp ?? inv.customer.phone} email={inv.customer.email} /></div>
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <p>{inv.customer.firstName} {inv.customer.lastName} • {formatDate(inv.issueDate)} • <b>{label(inv.status)}</b></p>

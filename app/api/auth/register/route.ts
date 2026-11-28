@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
   if (await prisma.user.findUnique({ where: { email } })) return NextResponse.json({ error: "Un compte existe deja avec cet email." }, { status: 409 });
   const role = await prisma.role.findUnique({ where: { name: "CLIENT" } });
-  if (!role) return NextResponse.json({ error: "Initialisation manquante (npx prisma db seed)." }, { status: 500 });
+  if (!role) return NextResponse.json({ error: "Initialisation manquante (npm run db:seed)." }, { status: 500 });
 
   const existing = await prisma.customer.findUnique({ where: { phone: phone.trim() }, include: { user: true } });
   if (existing?.user) return NextResponse.json({ error: "Ce numero est deja associe a un compte." }, { status: 409 });

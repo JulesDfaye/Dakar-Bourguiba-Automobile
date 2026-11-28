@@ -3,81 +3,34 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 
-const registerSchema = z.object({
-  name: z.string().min(2, "Nom trop court"),
-  email: z.string().email("Email invalide"),
-  phone: z.string().min(9, "Numéro de téléphone invalide"),
-  password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
+const schema = z.object({
+  name: z.string().min(2),
+  email: z.string().email(),
+  phone: z.string().min(9),
+  password: z.string().min(8),
 });
 
 export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const data = registerSchema.safeParse(body);
+  const parsed = schema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Donnees invalides (mot de passe : 8 caracteres minimum)." }, { status: 400 });
+  const { name, phone, password } = parsed.data;
+  const email = parsed.data.email.toLowerCase();
 
-    if (!data.success) {
-      return NextResponse.json(
-        { error: "Données invalides", details: data.error.flatten().fieldErrors },
-        { status: 400 }
-      );
-    }
+  if (await prisma.user.findUnique({ where: { email } })) return NextResponse.json({ error: "Un compte existe deja avec cet email." }, { status: 409 });
+  const role = await prisma.role.findUnique({ where: { name: "CLIENT" } });
+  if (!role) return NextResponse.json({ error: "Initialisation manquante (npx prisma db seed)." }, { status: 500 });
 
-    const { name, email, phone, password } = data.data;
+  const existing = await prisma.customer.findUnique({ where: { phone: phone.trim() }, include: { user: true } });
+  if (existing?.user) return NextResponse.json({ error: "Ce numero est deja associe a un compte." }, { status: 409 });
 
-    const existingUser = await prisma.user.findUnique({
-      where: { email: email.toLowerCase() },
-    });
+  const [first, ...rest] = name.trim().split(" ");
+  const customer =
+    existing ??
+    (await prisma.customer.create({ data: { firstName: first, lastName: rest.join(" ") || first, phone: phone.trim(), email } }).catch(() => null));
+  if (!customer) return NextResponse.json({ error: "Email deja utilise." }, { status: 409 });
 
-    if (existingUser) {
-      return NextResponse.json(
-        { error: "Un compte existe déjà avec cet email." },
-        { status: 409 }
-      );
-    }
-
-    const clientRole = await prisma.role.findUnique({
-      where: { name: "CLIENT" },
-    });
-
-    if (!clientRole) {
-      return NextResponse.json(
-        { error: "Rôle client introuvable. Exécutez le script d’initialisation." },
-        { status: 500 }
-      );
-    }
-
-    const passwordHash = await bcrypt.hash(password, 12);
-
-    const customer = await prisma.customer.create({
-      data: {
-        firstName: name.split(" ")[0],
-        lastName: name.split(" ").slice(1).join(" ") || name,
-        phone,
-        email: email.toLowerCase(),
-        type: "PARTICULIER",
-      },
-    });
-
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email: email.toLowerCase(),
-        phone,
-        passwordHash,
-        roleId: clientRole.id,
-        customerId: customer.id,
-      },
-    });
-
-    return NextResponse.json(
-      { message: "Compte créé avec succès.", userId: user.id },
-      { status: 201 }
-    );
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json(
-      { error: "Erreur lors de la création du compte." },
-      { status: 500 }
-    );
-  }
+  await prisma.user.create({
+    data: { name, email, phone: phone.trim(), passwordHash: await bcrypt.hash(password, 12), roleId: role.id, customerId: customer.id },
+  });
+  return NextResponse.json({ message: "Compte cree." }, { status: 201 });
 }

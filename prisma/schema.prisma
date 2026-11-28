@@ -23,94 +23,95 @@ enum ProductStatus {
   ACTIF
   INACTIF
 }
-enum StockMovementType { 
-ENTREE 
-SORTIE
-AJUSTEMENT
-VENTE 
-UTILISATION_INTERVENTION
-RETOUR
+
+enum StockMovementType {
+  ENTREE
+  SORTIE
+  AJUSTEMENT
+  VENTE
+  UTILISATION_INTERVENTION
+  RETOUR
 }
 
-enum OrderStatus { 
-EN_ATTENTE 
-CONFIRMEE 
-EN_PREPARATION
-EXPEDIEE 
-LIVREE 
-ANNULEE
+enum OrderStatus {
+  EN_ATTENTE
+  CONFIRMEE
+  EN_PREPARATION
+  EXPEDIEE
+  LIVREE
+  ANNULEE
 }
 
-enum PaymentMethod { 
-WAVE
-ORANGE_MONEY 
-PAIEMENT_LIVRAISON
-ESPECES
-VIREMENT_BANCAIRE
+enum PaymentMethod {
+  WAVE
+  ORANGE_MONEY
+  PAIEMENT_LIVRAISON
+  ESPECES
+  VIREMENT_BANCAIRE
 }
 
-enum PaymentStatus { 
-EN_ATTENTE 
-VALIDE
-ECHOUE
-REMBOURSE
+enum PaymentStatus {
+  EN_ATTENTE
+  VALIDE
+  ECHOUE
+  REMBOURSE
 }
 
-enum DeliveryMethod { 
-RETRAIT_GARAGE
-LIVRAISON
+enum DeliveryMethod {
+  RETRAIT_GARAGE
+  LIVRAISON
 }
 
-enum InterventionStatus { 
-NOUVEAU_DOSSIER
-ATTENTE_DIAGNOSTIC
-DEVIS_ATTENTE_VALIDATION
-EN_REPARATION 
-ATTENTE_PIECES
-REPARATION_TERMINEE
-VEHICULE_LIVRE
-ANNULEE
+enum InterventionStatus {
+  NOUVEAU_DOSSIER
+  ATTENTE_DIAGNOSTIC
+  DEVIS_ATTENTE_VALIDATION
+  EN_REPARATION
+  ATTENTE_PIECES
+  REPARATION_TERMINEE
+  VEHICULE_LIVRE
+  ANNULEE
 }
 
-enum BreakdownStatus { 
-APPEL_RECU 
-EN_COURS
-TERMINE 
-ANNULE
+enum BreakdownStatus {
+  APPEL_RECU
+  EN_COURS
+  TERMINE
+  ANNULE
 }
 
-enum QuoteType { 
-DEVIS
-PROFORMA
+enum QuoteType {
+  DEVIS
+  PROFORMA
 }
 
-enum QuoteStatus { 
-BROUILLON 
-ENVOYE 
-ACCEPTE 
-REFUSE 
-EXPIRE
-CONVERTI
+enum QuoteStatus {
+  BROUILLON
+  ENVOYE
+  ACCEPTE
+  REFUSE
+  EXPIRE
+  CONVERTI
 }
 
-enum InvoiceStatus { 
-IMPAYEE
-PARTIELLEMENT_PAYEE 
-PAYEE
-ANNULEE
+enum InvoiceStatus {
+  IMPAYEE
+  PARTIELLEMENT_PAYEE
+  PAYEE
+  ANNULEE
 }
 
-enum PurchaseStatus { 
-BROUILLON 
-COMMANDEE
-RECEPTIONNEE
-ANNULEE
+enum PurchaseStatus {
+  BROUILLON
+  COMMANDEE
+  RECEPTIONNEE
+  ANNULEE
 }
-
 
 model Counter {
   key   String @id
   value Int    @default(0)
+
   @@map("counters")
 }
 
@@ -119,6 +120,7 @@ model Role {
   name        UserRole @unique
   description String?
   users       User[]
+
   @@map("roles")
 }
 
@@ -139,6 +141,7 @@ model User {
   stockMovements StockMovement[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
+
   @@index([roleId])
   @@map("users")
 }
@@ -163,6 +166,7 @@ model Customer {
   invoices      Invoice[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
+
   @@index([lastName])
   @@map("customers")
 }
@@ -183,6 +187,7 @@ model Vehicle {
   quotes        Quote[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
+
   @@index([customerId])
   @@map("vehicles")
 }
@@ -192,6 +197,7 @@ model ProductCategory {
   name     String    @unique
   slug     String    @unique
   products Product[]
+
   @@map("product_categories")
 }
 
@@ -200,6 +206,7 @@ model Brand {
   name     String    @unique
   slug     String    @unique
   products Product[]
+
   @@map("brands")
 }
 
@@ -233,6 +240,7 @@ model Product {
   invoiceItems      InvoiceItem[]
   createdAt         DateTime               @default(now())
   updatedAt         DateTime               @updatedAt
+
   @@index([categoryId])
   @@index([brandId])
   @@index([name])
@@ -245,6 +253,7 @@ model ProductImage {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   url       String
   isMain    Boolean @default(false)
+
   @@index([productId])
   @@map("product_images")
 }
@@ -257,6 +266,7 @@ model ProductCompatibility {
   model     String?
   yearFrom  Int?
   yearTo    Int?
+
   @@index([productId])
   @@index([make])
   @@map("product_compatibilities")
@@ -277,6 +287,7 @@ model StockMovement {
   intervention   Intervention?     @relation(fields: [interventionId], references: [id])
   purchaseId     String?
   createdAt      DateTime          @default(now())
+
   @@index([productId])
   @@index([createdAt])
   @@map("stock_movements")
@@ -291,6 +302,7 @@ model Supplier {
   products  String?
   purchases Purchase[]
   createdAt DateTime   @default(now())
+
   @@map("suppliers")
 }
 
@@ -307,6 +319,7 @@ model Purchase {
   receivedAt  DateTime?
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
+
   @@index([supplierId])
   @@map("purchases")
 }
@@ -320,6 +333,7 @@ model PurchaseItem {
   quantity    Int
   unitPrice   Decimal  @db.Decimal(14, 2)
   totalAmount Decimal  @db.Decimal(14, 2)
+
   @@index([purchaseId])
   @@index([productId])
   @@map("purchase_items")
@@ -333,6 +347,7 @@ model Cart {
   items     CartItem[]
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
+
   @@map("carts")
 }
 
@@ -344,6 +359,7 @@ model CartItem {
   product   Product @relation(fields: [productId], references: [id])
   quantity  Int
   unitPrice Decimal @db.Decimal(14, 2)
+
   @@unique([cartId, productId])
   @@map("cart_items")
 }
@@ -366,6 +382,7 @@ model Order {
   stockMovements  StockMovement[]
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
+
   @@index([customerId])
   @@index([status])
   @@index([createdAt])
@@ -381,6 +398,7 @@ model OrderItem {
   quantity  Int
   unitPrice Decimal @db.Decimal(14, 2)
   total     Decimal @db.Decimal(14, 2)
+
   @@index([orderId])
   @@index([productId])
   @@map("order_items")
@@ -401,6 +419,7 @@ model Payment {
   paidAt        DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
+
   @@index([orderId])
   @@index([invoiceId])
   @@index([status])
@@ -414,6 +433,7 @@ model Service {
   defaultPrice  Decimal        @default(0) @db.Decimal(14, 2)
   isActive      Boolean        @default(true)
   interventions Intervention[]
+
   @@map("services")
 }
 
@@ -443,6 +463,7 @@ model Intervention {
   invoices         Invoice[]
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
+
   @@index([customerId])
   @@index([vehicleId])
   @@index([status])
@@ -458,6 +479,7 @@ model InterventionPart {
   quantity       Int
   unitPrice      Decimal      @db.Decimal(14, 2)
   total          Decimal      @db.Decimal(14, 2)
+
   @@index([interventionId])
   @@index([productId])
   @@map("intervention_parts")
@@ -481,6 +503,7 @@ model Breakdown {
   status      BreakdownStatus @default(APPEL_RECU)
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
+
   @@index([customerId])
   @@index([status])
   @@map("breakdowns")
@@ -510,6 +533,7 @@ model Quote {
   invoices       Invoice[]
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
+
   @@index([customerId])
   @@index([status])
   @@map("quotes")
@@ -525,6 +549,7 @@ model QuoteItem {
   quantity    Int
   unitPrice   Decimal  @db.Decimal(14, 2)
   total       Decimal  @db.Decimal(14, 2)
+
   @@index([quoteId])
   @@map("quote_items")
 }
@@ -553,6 +578,7 @@ model Invoice {
   payments       Payment[]
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
+
   @@index([customerId])
   @@index([status])
   @@map("invoices")
@@ -568,6 +594,7 @@ model InvoiceItem {
   quantity    Int
   unitPrice   Decimal  @db.Decimal(14, 2)
   total       Decimal  @db.Decimal(14, 2)
+
   @@index([invoiceId])
   @@map("invoice_items")
 }
@@ -602,6 +629,7 @@ model CompanySetting {
   signatureY      Int      @default(110)
   signatureWidth  Int      @default(100)
   updatedAt       DateTime @updatedAt
+
   @@map("company_settings")
 }
 
@@ -611,6 +639,7 @@ model CompanyDocument {
   type      String
   url       String
   createdAt DateTime @default(now())
+
   @@map("company_documents")
 }
 
@@ -622,6 +651,7 @@ model Notification {
   message   String
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
+
   @@index([userId])
   @@map("notifications")
 }
@@ -635,6 +665,7 @@ model AuditLog {
   entityId  String?
   details   String?
   createdAt DateTime @default(now())
+
   @@index([userId])
   @@index([entity])
   @@index([createdAt])

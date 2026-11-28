@@ -29,6 +29,7 @@ enum StockMovementType {
   UTILISATION_INTERVENTION
   RETOUR
 }
+
 enum OrderStatus {
   EN_ATTENTE
   CONFIRMEE

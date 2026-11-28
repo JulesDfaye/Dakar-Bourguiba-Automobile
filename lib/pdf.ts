@@ -128,7 +128,6 @@ export async function buildPdf(doc: DocData, s: CompanySetting, opts: PdfOptions
 
   newPage(true);
 
-  // Client et vehicule
   const boxH = 62;
   const boxW = (W - 2 * M - 12) / 2;
   page.drawRectangle({ x: M, y: y - boxH, width: boxW, height: boxH, color: light });
@@ -144,7 +143,6 @@ export async function buildPdf(doc: DocData, s: CompanySetting, opts: PdfOptions
   } else text("Non renseigné", M + boxW + 20, y - 26, 9, font, grey);
   y -= boxH + 20;
 
-  // Lignes
   tableHead();
   for (const it of doc.items) {
     const lines = wrap(it.designation, font, 9, colQty - M - 60);
@@ -161,10 +159,7 @@ export async function buildPdf(doc: DocData, s: CompanySetting, opts: PdfOptions
     page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.4, color: rgb(0.85, 0.87, 0.9) });
   }
 
-  // Totaux
-  if (y < 340) {
-    newPage(false);
-  }
+  if (y < 340) newPage(false);
   y -= 18;
   const row = (label: string, value: string, strong = false, color = black) => {
     text(label, 340, y, strong ? 11 : 9.5, strong ? bold : font, color);
@@ -186,7 +181,6 @@ export async function buildPdf(doc: DocData, s: CompanySetting, opts: PdfOptions
     if (doc.paymentMethods?.length) row("Mode de paiement", doc.paymentMethods.join(", "));
   }
 
-  // Mentions
   y -= 8;
   if (doc.kind === "PROFORMA") {
     const msg = "Facture pro-forma : simple estimation, elle ne constitue ni une facture définitive ni une preuve de paiement.";
@@ -195,10 +189,7 @@ export async function buildPdf(doc: DocData, s: CompanySetting, opts: PdfOptions
   const extra = [doc.terms && `Conditions de paiement : ${doc.terms}`, doc.notes && `Observations : ${doc.notes}`].filter(Boolean) as string[];
   for (const e of extra) for (const l of wrap(e, font, 8.5, W - 2 * M).slice(0, 5)) { text(l, M, y, 8.5, font, grey); y -= 11; }
 
-  // Cachet et signature (positions configurables, origine en bas a gauche)
-  if (stamp || signature) {
-    text("Le responsable", s.signatureX, s.signatureY + 70 + 8, 8, font, grey);
-  }
+  if (stamp || signature) text("Le responsable", s.signatureX, s.signatureY + 70 + 8, 8, font, grey);
   if (stamp) {
     const w = s.stampWidth;
     page.drawImage(stamp, { x: s.stampX, y: s.stampY, width: w, height: (w * stamp.height) / stamp.width });

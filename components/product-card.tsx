@@ -21,7 +21,7 @@ export function ProductCard({ p }: { p: P }) {
       <Link href={`/boutique/${p.slug}`} className="mt-1 line-clamp-2 font-semibold hover:text-orange-400">{p.name}</Link>
       <p className="text-xs text-slate-500">Réf. {p.reference}</p>
       <div className="mt-3">
-        {promo && <p className="text-sm text-slate-400 line-through">{formatXOF(p.salePrice)} <span className="text-orange-400 no-underline">-{Number(p.promotionRate)}%</span></p>}
+        {promo && <p className="text-sm text-slate-400 line-through">{formatXOF(p.salePrice)} <span className="text-orange-400">-{Number(p.promotionRate)}%</span></p>}
         <p className="text-lg font-bold text-orange-400">{formatXOF(price)}</p>
       </div>
       <p className={`mt-1 text-xs ${st.cls}`}>{st.label} • {available(p)} en stock</p>

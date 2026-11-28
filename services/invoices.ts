@@ -13,8 +13,10 @@ export async function createInvoiceFromIntervention(interventionId: string, user
     const existing = await tx.invoice.findFirst({ where: { interventionId, status: { not: "ANNULEE" } } });
     if (existing) throw new BusinessError(`Une facture existe deja (${existing.reference}).`);
     const s = await tx.companySetting.findFirst();
-    const lines = it.parts.map((p) => ({ productId: p.productId, designation: p.product.name, quantity: p.quantity, unitPrice: Number(p.unitPrice) }));
-    if (Number(it.laborCost) > 0) lines.push({ productId: null as unknown as string, designation: "Main-d'oeuvre", quantity: 1, unitPrice: Number(it.laborCost) });
+    const lines: { productId: string | null; designation: string; quantity: number; unitPrice: number }[] = it.parts.map((p) => ({
+      productId: p.productId, designation: p.product.name, quantity: p.quantity, unitPrice: Number(p.unitPrice),
+    }));
+    if (Number(it.laborCost) > 0) lines.push({ productId: null, designation: "Main-d'oeuvre", quantity: 1, unitPrice: Number(it.laborCost) });
     if (lines.length === 0) throw new BusinessError("Le dossier ne contient aucune ligne a facturer.");
     const taxRate = Number(s?.taxRate ?? 0);
     const t = computeTotals(lines, 0, taxRate);
@@ -23,7 +25,7 @@ export async function createInvoiceFromIntervention(interventionId: string, user
       data: {
         reference, customerId: it.customerId, vehicleId: it.vehicleId, interventionId,
         subtotal: t.subtotal, taxRate, taxAmount: t.taxAmount, totalAmount: t.totalAmount,
-        items: { create: lines.map((l) => ({ productId: l.productId || null, designation: l.designation, quantity: l.quantity, unitPrice: l.unitPrice, total: l.quantity * l.unitPrice })) },
+        items: { create: lines.map((l) => ({ productId: l.productId, designation: l.designation, quantity: l.quantity, unitPrice: l.unitPrice, total: l.quantity * l.unitPrice })) },
       },
     });
     await logAudit(tx, { userId, action: "CREATE", entity: "Invoice", entityId: inv.id, details: reference });

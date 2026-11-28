@@ -4,64 +4,36 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const roles = [
-    { name: "ADMINISTRATEUR", description: "Accès total à la plateforme" },
-    { name: "GESTIONNAIRE", description: "Ventes, commandes, clients, stocks et interventions" },
-    { name: "CLIENT", description: "Boutique, commandes, dépannage et documents" },
-  ];
-
-  for (const role of roles) {
-    await prisma.role.upsert({
-      where: { name: role.name },
-      update: {},
-      create: role,
-    });
+  for (const r of [
+    { name: "ADMINISTRATEUR" as const, description: "Acces total" },
+    { name: "GESTIONNAIRE" as const, description: "Ventes, commandes, clients, stocks, garage, facturation" },
+    { name: "CLIENT" as const, description: "Boutique, commandes, depannage, documents" },
+  ]) {
+    await prisma.role.upsert({ where: { name: r.name }, update: {}, create: r });
   }
 
-  const adminRole = await prisma.role.findUnique({
-    where: { name: "ADMINISTRATEUR" },
-  });
-
-  if (!adminRole) throw new Error("Rôle administrateur introuvable");
-
-  const existingAdmin = await prisma.user.findUnique({
-    where: { email: "admin@dakarbourguiba.sn" },
-  });
-
-  if (!existingAdmin) {
-    await prisma.user.create({
-      data: {
-        name: "Administrateur",
-        email: "admin@dakarbourguiba.sn",
-        passwordHash: await bcrypt.hash("Admin@2026", 12),
-        roleId: adminRole.id,
-      },
-    });
+  const email = (process.env.SEED_ADMIN_EMAIL ?? "").toLowerCase();
+  const password = process.env.SEED_ADMIN_PASSWORD ?? "";
+  if (!email || password.length < 10) {
+    throw new Error("Definissez SEED_ADMIN_EMAIL et SEED_ADMIN_PASSWORD (10 caracteres minimum) dans .env");
   }
+  const adminRole = await prisma.role.findUniqueOrThrow({ where: { name: "ADMINISTRATEUR" } });
+  await prisma.user.upsert({
+    where: { email },
+    update: {},
+    create: { name: "Administrateur", email, passwordHash: await bcrypt.hash(password, 12), roleId: adminRole.id },
+  });
 
+  const contact = { phone1: "77 340 57 57", phone2: "77 316 78 78", whatsapp: "221773405757", email: "Familly79@gmail.com" };
   await prisma.companySetting.upsert({
     where: { id: "settings" },
-    update: {},
-    create: {
-      id: "settings",
-      companyName: "DAKAR BOURGUIBA AUTOMOBILE",
-      responsibleName: "Nar Ndiaye",
-      address: "Dakar, Sénégal",
-      phone1: "77 340 57 57",
-      phone2: "77 316 78 78",
-      email: "madjiguenesarr18@yahoo.fr",
-      ninea: "0011656242",
-      currency: "XOF",
-    },
+    update: contact,
+    create: { id: "settings", companyName: "DAKAR BOURGUIBA AUTOMOBILE", responsibleName: "Nar Ndiaye", address: "Dakar Bourguiba, Senegal", ninea: "0011656242", ...contact },
   });
+
+  const services = ["Depannage automobile", "Reparation mecanique", "Vidange", "Entretien periodique", "Diagnostic automobile", "Reparation moteur", "Freinage", "Suspension", "Electricite automobile", "Climatisation", "Pneumatiques"];
+  for (const name of services) await prisma.service.upsert({ where: { name }, update: {}, create: { name } });
+  console.log("Initialisation terminee.");
 }
 
-main()
-  .then(() => console.log("Initialisation terminée."))
-  .catch((error) => {
-    console.error(error);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+main().catch((e) => { console.error(e); process.exit(1); }).finally(() => prisma.$disconnect());

@@ -127,11 +127,10 @@ model User {
   updatedAt      DateTime        @updatedAt
   auditLogs      AuditLog[]
   notifications  Notification[]
-  cart           Cart?
+   cart           Cart?
   stockMovements StockMovement[]
-  cart           Cart?
-  stockMovements StockMovement[]
-  @@index([roleId])
+
+@@index([roleId])
   @@map("users")
 }
 

@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "skills": {
+    "prisma-compute": {
+      "source": "prisma/skills",
+      "commit": "b4bebffd0d0c3499c3d342f69380886a28e28880",
+      "sourceType": "github",
+      "skillPath": "prisma-compute/SKILL.md",
+      "computedHash": "c5bc4413f1e30e464e20b23a12548c7136beb1aa0fbf51fd688342de3f838e88"
+    },
+    "prisma-postgres-upgrade": {
+      "source": "prisma/skills",
+      "commit": "b4bebffd0d0c3499c3d342f69380886a28e28880",
+      "sourceType": "github",
+      "skillPath": "prisma-postgres-upgrade/SKILL.md",
+      "computedHash": "bfe9cb9f1eb53df56d5c7ad758ad080054979de865cb26adc3a6564c9d2a1d2f"
+    }
+  }
+}

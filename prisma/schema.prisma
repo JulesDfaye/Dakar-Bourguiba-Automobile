@@ -13,14 +13,17 @@ enum UserRole {
   GESTIONNAIRE
   CLIENT
 }
+
 enum CustomerType {
   PARTICULIER
   PROFESSIONNEL
 }
+
 enum ProductStatus {
   ACTIF
   INACTIF
 }
+
 enum StockMovementType {
   ENTREE
   SORTIE

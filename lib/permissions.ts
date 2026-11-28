@@ -1,32 +1,15 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
-export type AllowedRole = "ADMINISTRATEUR" | "GESTIONNAIRE" | "CLIENT";
+export type AppRole = "ADMINISTRATEUR" | "GESTIONNAIRE" | "CLIENT";
 
-export async function requireRole(allowedRoles: AllowedRole[]) {
+export async function requireRole(roles: AppRole[]) {
   const session = await auth();
-
-  if (!session?.user) {
-    redirect("/connexion");
-  }
-
-  const role = session.user.role as AllowedRole;
-
-  if (!allowedRoles.includes(role)) {
-    redirect("/acces-refuse");
-  }
-
+  if (!session?.user) redirect("/connexion");
+  if (!roles.includes(session.user.role as AppRole)) redirect("/acces-refuse");
   return session;
 }
 
-export async function requireAdmin() {
-  return requireRole(["ADMINISTRATEUR"]);
-}
-
-export async function requireStaff() {
-  return requireRole(["ADMINISTRATEUR", "GESTIONNAIRE"]);
-}
-
-export async function requireClient() {
-  return requireRole(["CLIENT"]);
-}
+export const requireAdmin = () => requireRole(["ADMINISTRATEUR"]);
+export const requireStaff = () => requireRole(["ADMINISTRATEUR", "GESTIONNAIRE"]);
+export const requireClient = () => requireRole(["CLIENT"]);

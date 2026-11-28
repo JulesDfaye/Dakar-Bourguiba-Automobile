@@ -1,81 +1,58 @@
-# Dakar Bourguiba Automobile — plateforme de gestion
+# Dakar Bourguiba Automobile — plateforme de gestion (v1.2.0)
 
-Boutique de pièces détachées, garage, dépannage, clients, stocks, devis/pro-forma, facturation et encaissements.
-Stack : Next.js (App Router) · React · TypeScript · Tailwind CSS · Prisma · Neon PostgreSQL · Auth.js · Vercel.
+Boutique de pièces détachées, garage, dépannage, clients, véhicules, stocks, devis/pro-forma, factures PDF, encaissements, fournisseurs.
+Stack : Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Prisma 6 · Neon PostgreSQL · Auth.js · Vercel · Vercel Blob.
 
-## 1. Démarrage local (VS Code)
+## 1. Déploiement sur Vercel (première fois)
+
+1. **GitHub** : remplacez le contenu du dépôt par ce projet (ou créez un nouveau dépôt) puis `git push`.
+2. **Neon** : créez un projet. Copiez deux chaînes : `DATABASE_URL` (pooled) et `DIRECT_URL` (direct, « Connection pooling » désactivé).
+3. **Vercel** : importez le dépôt (framework Next.js) et ajoutez ces variables pour **Production** :
+   - `DATABASE_URL`, `DIRECT_URL`
+   - `AUTH_SECRET` (générer : `openssl rand -base64 32`)
+   - `AUTH_URL` = URL publique du site (ex. `https://votre-projet.vercel.app`)
+   - `BLOB_READ_WRITE_TOKEN` : Vercel > Storage > Blob > créer un store et le lier au projet
+4. Déployez. Le script `vercel-build` exécute `prisma generate`, `prisma db push` (crée les tables dans Neon) puis `next build`.
+5. **Seed** (une seule fois, depuis votre poste) : créez un `.env` avec `DATABASE_URL`, `DIRECT_URL`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` (10 caractères min.), puis :
+   ```bash
+   npm install
+   npm run db:seed
+   ```
+   Cela crée les rôles, le compte administrateur, les prestations et les coordonnées de l'entreprise.
+6. Connectez-vous sur `/connexion` avec ce compte administrateur.
+
+> `prisma db push` convient à une première installation sur base vide. Dès que le site contient de vraies données, passez aux migrations :
+> `npx prisma migrate dev --name init`, committez `prisma/migrations/`, puis remplacez dans `package.json` `prisma db push --skip-generate` par `prisma migrate deploy`.
+> (Si la base a déjà été créée par `db push`, exécutez d'abord `npx prisma migrate resolve --applied <nom_de_la_migration>`.)
+
+## 2. Développement local
 
 ```bash
 npm install
-cp .env.example .env        # puis renseigner DATABASE_URL, DIRECT_URL, AUTH_SECRET, SEED_ADMIN_*
-npx prisma migrate dev --name init
-npx prisma migrate dev --create-only --name contraintes_stock
-# copier le contenu de prisma/constraints.sql dans le fichier SQL créé, puis :
-npx prisma migrate dev
+cp .env.example .env     # renseigner les variables
+npx prisma db push
 npm run db:seed
-npm run dev
+npm run dev              # http://localhost:3000
+npm test                 # calculs, statuts, génération PDF
 ```
 
-Ouvrir http://localhost:3000. Connexion : l'email et le mot de passe définis dans `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`.
-Les dossiers `prisma/migrations/` générés **doivent être committés** : Vercel les applique avec `prisma migrate deploy`.
+## 3. Après l'installation
 
-## 2. Neon
+- Placez la bannière officielle dans `public/images/banniere.jpg`.
+- Admin > **Logo, cachet, signature** : téléversez le logo, le cachet (PNG transparent) et la signature, réglez leur position, vérifiez avec « Aperçu PDF ».
+- Admin > **Paramètres** : taux de taxe (à confirmer avec votre comptable), frais et zones de livraison.
+- Optionnel : exécutez `prisma/constraints.sql` dans la console SQL de Neon (garde-fous de cohérence du stock et des factures).
+- Le pied de page public (téléphones, email) se modifie dans `app/(public)/layout.tsx` (constante `FOOTER`).
 
-1. Créer un projet Neon (région proche, ex. Europe).
-2. `DATABASE_URL` = chaîne « pooled » ; `DIRECT_URL` = chaîne « direct » (utilisée par Prisma pour les migrations).
-3. Utiliser une branche Neon distincte pour le développement et pour la production.
+## 4. Règles de gestion implémentées
 
-## 3. GitHub
+- Commande validée : stock réservé de façon atomique (pas de survente). Annulée : réservation libérée. Livrée : stock réel déduit (mouvement « Vente »).
+- Pièce utilisée en réparation : sortie de stock immédiate et tracée.
+- Devis accepté -> ordre de réparation. Pro-forma = estimation, jamais une facture payée.
+- Numérotation unique et chronologique (compteur en base, par année). Paiements partiels, reste à payer et statut calculés.
+- Paiement d'une commande validé uniquement par le personnel (Wave/Orange Money en validation manuelle).
+- Historique complet par client ; journal d'audit ; droits contrôlés côté serveur ; trois rôles : ADMINISTRATEUR, GESTIONNAIRE, CLIENT.
 
-```bash
-git init && git add . && git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/VOTRE-COMPTE/dakar-bourguiba-automobile.git
-git push -u origin main
-```
+## 5. Pas encore inclus
 
-Ne committez jamais `.env` (déjà dans `.gitignore`).
-
-## 4. Vercel
-
-1. Importer le dépôt GitHub dans Vercel (framework : Next.js).
-2. Variables d'environnement : `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `AUTH_URL` (URL publique).
-3. Le script `vercel-build` exécute `prisma generate`, `prisma migrate deploy` puis `next build`.
-4. Après le 1er déploiement, lancer le seed une fois depuis votre poste avec les variables de production : `npm run db:seed`.
-
-## 5. Branding
-
-Placer la bannière fournie dans `public/images/banniere.jpg` (affichée en fond de l'accueil). Logo, cachet et signature : URL à renseigner dans Admin > Paramètres.
-
-## 6. Règles de gestion implémentées
-
-| Règle | Où |
-|---|---|
-| Commande validée : stock **réservé** de façon atomique (pas de survente) | `services/orders.ts` |
-| Commande annulée : réservations libérées | `updateOrderStatus` |
-| Commande livrée : stock réel déduit + mouvement « VENTE » | `updateOrderStatus` |
-| Pièce utilisée en réparation : sortie de stock tracée | `services/interventions.ts` |
-| Devis accepté -> ordre de réparation (lignes sans pièce = main-d'œuvre) | `services/quotes.ts` |
-| Pro-forma : estimation, jamais une facture payée | `services/invoices.ts` |
-| Numérotation unique et chronologique (compteur en base, par année) | `lib/numbering.ts` |
-| Paiements partiels, reste à payer, statut automatique | `recordInvoicePayment` |
-| Paiement commande validé uniquement par le personnel | `validateOrderPayment` |
-| Historique complet par client | Admin > Clients > fiche ; Mon compte |
-| Journal d'audit des actions importantes | table `audit_logs` |
-| Droits contrôlés côté serveur (layout, pages, actions) | `lib/permissions.ts`, `app/admin/actions.ts` |
-
-## 7. Parcours d'une réparation
-
-Identification client → véhicule → diagnostic → devis → validation client → pièces utilisées → main-d'œuvre → suivi → facturation → livraison du véhicule (historique conservé par véhicule).
-
-## 8. Pas encore inclus (phases suivantes)
-
-- Génération PDF A4 (devis, pro-forma, factures) avec cachet/signature, envoi WhatsApp/email.
-- Paiements automatiques Wave / Orange Money (nécessitent contrats marchands et clés API) : validation manuelle en attendant.
-- Téléversement de fichiers (images, cachet, signature) : pour l'instant par URL.
-- Export Excel, graphiques interactifs, notifications.
-- Réinitialisation de mot de passe, limitation de débit (anti-spam) sur les formulaires publics.
-
-## 9. Tests
-
-`npm test` (Vitest) : calculs de totaux, statuts de facture, prix promotionnel.
+Paiement automatique Wave/Orange Money (contrats marchands requis), envoi email par SMTP (le bouton ouvre la messagerie), export Excel, graphiques interactifs, réinitialisation de mot de passe, limitation anti-spam des formulaires publics.

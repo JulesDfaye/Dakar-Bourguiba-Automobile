@@ -5,9 +5,17 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
-    seed: "tsx db/seed.ts",
+    initShadowDb: `
+      CREATE TABLE public.users (id SERIAL PRIMARY KEY);
+    `,
   },
   datasource: {
     url: env("DATABASE_URL"),
+  },
+  experimental: {
+    externalTables: true,
+  },
+  tables: {
+    external: ["public.users"],
   },
 });
